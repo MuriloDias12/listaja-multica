@@ -40,3 +40,11 @@ ul {
   font-size: 0.85em;
   opacity: 0.75;
 }
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+.title.done {
+  text-decoration: line-through;
+}
