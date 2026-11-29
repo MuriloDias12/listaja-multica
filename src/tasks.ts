@@ -20,7 +20,8 @@ export function loadTasks(): Task[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
     return Array.isArray(parsed) ? parsed.filter(isTask) : []
-  } catch {
+  } catch (error) {
+    console.error(`ListaJá: dados inválidos em "${STORAGE_KEY}" no localStorage; abrindo com a lista vazia.`, error)
     return []
   }
 }
