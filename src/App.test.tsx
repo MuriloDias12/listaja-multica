@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { loadTasks, saveTasks } from './tasks'
 
@@ -44,11 +44,40 @@ describe('Criar e listar tarefas', () => {
     expect(items[0]).toHaveTextContent('Estudar Multica')
     expect(items[0]).toHaveTextContent('Pendente')
   })
+})
 
-  it('ignora dados corrompidos no armazenamento', () => {
+describe('Dados no localStorage ao abrir', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('abrir com dado corrompido: lista vazia e erro registrado no console', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     localStorage.setItem('listaja:tasks', '{not json')
+
     render(<App />)
+
     expect(screen.getByText('Nenhuma tarefa ainda.')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Tarefas' })).not.toBeInTheDocument()
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('listaja:tasks'),
+      expect.any(SyntaxError),
+    )
+  })
+
+  it('dado válido continua funcionando: mostra "Estudar Multica"', () => {
+    const consoleError = vi.spyOn(console, 'error')
+    localStorage.setItem(
+      'listaja:tasks',
+      JSON.stringify([{ id: 't1', title: 'Estudar Multica', done: false }]),
+    )
+
+    render(<App />)
+
+    const items = within(screen.getByRole('list', { name: 'Tarefas' })).getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent('Estudar Multica')
+    expect(consoleError).not.toHaveBeenCalled()
   })
 })
 
